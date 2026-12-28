@@ -21,7 +21,7 @@ split a resource between agents out of contact, and zones that keep crews out of
 workspace. Every timeline also comes in a fixed-capacity, allocation-free variant for onboard
 use.
 
-Part of the [planning and search crates](https://sunsided.github.io/planning-and-search/); see also this crate's [overview page](https://sunsided.github.io/planning-and-search/crates/resource-timeline/).
+Part of the [planning and search crates](https://planningandsearch.rs/); see also this crate's [overview page](https://planningandsearch.rs/crates/resource-timeline/).
 
 ## Who this is for
 
