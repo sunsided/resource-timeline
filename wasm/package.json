@@ -1,0 +1,49 @@
+{
+  "name": "@sunsided/resource-timeline",
+  "version": "0.0.0",
+  "description": "Resource timelines for schedulers: battery, memory and instrument budgets with explained violations, earliest-start search, envelopes of uncertain schedules and budget shares, in WebAssembly",
+  "keywords": [
+    "scheduling",
+    "resources",
+    "timeline",
+    "planning",
+    "battery",
+    "constraints",
+    "wasm"
+  ],
+  "license": "MIT OR Apache-2.0",
+  "author": "Markus Mayer",
+  "homepage": "https://github.com/sunsided/resource-timeline/tree/main/wasm#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sunsided/resource-timeline.git",
+    "directory": "wasm"
+  },
+  "bugs": "https://github.com/sunsided/resource-timeline/issues",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": [
+    "./index.js",
+    "./pkg/*.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "pkg/resource_timeline_wasm.js",
+    "pkg/module.js",
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ],
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

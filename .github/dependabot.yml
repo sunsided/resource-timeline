@@ -2,11 +2,11 @@
 # breaking upgrade never hides inside a routine bump. Commit subjects get an ecosystem prefix
 # ("Cargo: Bump ...") instead of Conventional Commits prefixes (no "deps:", "chore:").
 # cooldown follows zizmor's dependabot-cooldown recommendation (7 days); raise it if the repo's
-# zizmor config demands more. Add docker / npm blocks with the same settings if the repo grows them.
+# zizmor config demands more. Add docker blocks with the same settings if the repo grows them.
 version: 2
 updates:
   - package-ecosystem: cargo
-    directories: ["/", "/fuzz"]
+    directories: ["/", "/fuzz", "/wasm"]
     schedule:
       interval: weekly
     cooldown:
@@ -31,4 +31,18 @@ updates:
       actions-major:
         update-types: [major]
       actions-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /wasm
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: npm
+    groups:
+      npm-major:
+        update-types: [major]
+      npm-minor-patch:
         update-types: [minor, patch]
