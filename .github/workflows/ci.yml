@@ -169,6 +169,11 @@ jobs:
         with:
           command: check
           arguments: --all-features
+      # The bindings are a separate workspace, and their dependencies ship in the npm package.
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          manifest-path: wasm/Cargo.toml
+          command: check
 
   msrv:
     name: MSRV
@@ -243,6 +248,15 @@ jobs:
       # (no sanitizer support); build for the runner's gnu host instead.
       - run: cargo +nightly fuzz build --target x86_64-unknown-linux-gnu
       - run: cargo fmt --all --check && cargo +nightly clippy --all-targets -- -D warnings
+
+  # The release builds the npm package with the same workflow.
+  wasm:
+    name: npm package
+    permissions:
+      contents: read
+    uses: ./.github/workflows/npm-package.yml # zizmor: ignore[self-repository] -- actionlint 1.7 rejects `$/`
+    with:
+      version: 0.0.0-ci
 
   # Not a required check: it runs only on pushes to main, never on pull requests.
   dependencies:

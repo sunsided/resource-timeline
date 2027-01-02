@@ -157,6 +157,14 @@ Without `alloc`, the crate needs no allocator: timelines, state timelines and pl
 `storage::Fixed` and `storage::FixedPlan`, and it builds for bare-metal targets such as
 `thumbv7em-none-eabihf` (checked in CI).
 
+## JavaScript and TypeScript
+
+The directory [`wasm`](https://github.com/sunsided/resource-timeline/tree/main/wasm#readme) has
+bindings for Node, Bun, Deno and browsers: every timeline, plan and envelope, compiled to
+WebAssembly, with TypeScript declarations. The package
+[`@sunsided/resource-timeline`](https://github.com/sunsided/resource-timeline/pkgs/npm/resource-timeline)
+is on GitHub Packages.
+
 ## MSRV
 
 The library builds on Rust 1.85 (`rust-version` in `Cargo.toml`, checked in CI). Tests,

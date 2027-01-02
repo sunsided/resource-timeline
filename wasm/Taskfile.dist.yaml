@@ -1,0 +1,55 @@
+# Included from the root Taskfile as `wasm:` with dir: wasm.
+# wasm/ is a separate workspace: the bindings behind the npm package @sunsided/resource-timeline.
+version: '3'
+
+tasks:
+  build:
+    desc: Build the npm package's files (pkg/, licenses)
+    preconditions:
+      - sh: command -v wasm-pack
+        msg: "wasm-pack not found - cargo install --locked wasm-pack"
+      - sh: command -v node
+        msg: "node not found - https://nodejs.org"
+    cmds:
+      - wasm-pack build --release --target web --no-pack --no-typescript
+      - node scripts/embed.js
+      - cp ../LICENSE-APACHE ../LICENSE-MIT .
+
+  test:
+    desc: Build the package and compare every function with the native crate
+    deps: [build]
+    cmds:
+      - npm ci
+      - cargo run --example golden > target/golden.json
+      - node scripts/golden-types.js
+      - npx tsc --project .
+      - node --test tests/*.test.js
+
+  pack:
+    desc: Pack the built package into target/npm (VERSION=1.2.3)
+    requires:
+      vars: [VERSION]
+    cmds:
+      - node scripts/pack.js {{shellQuote .VERSION}}
+
+  fmt:
+    desc: Format the bindings (separate workspace, not covered by cargo fmt --all)
+    cmds:
+      - cargo fmt --all
+
+  lint:
+    desc: Format check and clippy for the bindings
+    cmds:
+      - cargo fmt --all --check
+      - cargo clippy --all-targets -- -D warnings
+
+  deny:
+    desc: Check advisories, licenses, bans and sources of the bindings
+    cmds:
+      # Finds the deny.toml of the repository.
+      - cargo deny check
+
+  clean:
+    desc: Remove the build output
+    cmds:
+      - rm -rf target pkg node_modules LICENSE-APACHE LICENSE-MIT

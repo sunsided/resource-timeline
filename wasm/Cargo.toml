@@ -1,0 +1,52 @@
+[package]
+name = "resource-timeline-wasm"
+description = "WebAssembly bindings of resource-timeline, the source of the npm package @sunsided/resource-timeline"
+# The npm package gets its version from the release tag; this crate is never published.
+version = "0.0.0"
+publish = false
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/sunsided/resource-timeline"
+
+[lib]
+# `rlib` for the tests and the example that generates the expected results.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+resource-timeline = { path = "..", features = ["serde"] }
+js-sys = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+wasm-bindgen = "0.2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+# A panic ends in a JavaScript exception either way; see `lib.rs`.
+panic = "abort"
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ["-O3", "--enable-bulk-memory", "--enable-mutable-globals", "--enable-nontrapping-float-to-int", "--enable-sign-ext", "--enable-reference-types", "--enable-multivalue"]
+
+# A separate workspace, kept out of the root one: its dependencies and Rust version do not
+# concern the users of the crate.
+[workspace]
+
+# Mirrors the root lint table; `workspace = true` cannot reach a separate workspace.
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+mod_module_files = "deny"
+missing_docs_in_private_items = "warn"
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+undocumented_unsafe_blocks = "warn"
+multiple_unsafe_ops_per_block = "warn"
+cognitive_complexity = "warn"
+
+[lints.rustdoc]
+broken_intra_doc_links = "deny"
+private_intra_doc_links = "allow"

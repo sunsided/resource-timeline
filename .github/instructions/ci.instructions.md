@@ -22,7 +22,7 @@ applyTo: ".github/workflows/**,Taskfile.dist.yaml,**/Taskfile.dist.yaml,.pre-com
   bound to both. Deploy jobs run in their own tag-restricted environment, and `needs:` a
   verification job.
 - CI jobs: `branch`, `fmt`, `clippy`, `style`, `doc`, `test` (Linux only), `coverage`,
-  `deny`, `msrv`, `semver`, `no-std`, `fuzz`, plus `actionlint` and `zizmor` in
+  `deny`, `msrv`, `semver`, `no-std`, `fuzz`, `wasm`, plus `actionlint` and `zizmor` in
   `actions-lint.yml`.
 - `no-std` mirrors `task build:no-std`: the library for `thumbv7em-none-eabihf` with
   `--no-default-features`, with `--no-default-features --features serde` and with
@@ -32,7 +32,10 @@ applyTo: ".github/workflows/**,Taskfile.dist.yaml,**/Taskfile.dist.yaml,.pre-com
   add `--all-targets` back.
 - `fuzz/` is a separate nightly workspace. Its tasks live in `fuzz/Taskfile.dist.yaml`,
   included as `fuzz:`; CI's `fuzz` job mirrors `task fuzz:build` and `task fuzz:lint`.
-- No `Cargo.lock` is tracked (root or `fuzz/`): this is a library. CI resolves fresh from
+- `wasm` calls `npm-package.yml`, which builds and tests the npm package as the release does.
+  It mirrors `task wasm:lint` and `task wasm:test`; `deny` checks `wasm/` too.
+- No `Cargo.lock` is tracked (root or `fuzz/`): this is a library. `wasm/Cargo.lock` is, since the
+  published binary is built from it. CI resolves fresh from
   crates.io, and no step uses `--locked`.
 - `scripts/check-branch.sh` is the single definition of allowed branch names. It is used by
   the Taskfile, the hook and the CI `branch` job.

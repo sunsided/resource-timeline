@@ -19,7 +19,10 @@ needs before it can be merged.
    - [actionlint](https://github.com/rhysd/actionlint) and [zizmor](https://docs.zizmor.sh/);
    - nightly Rust plus [cargo-fuzz](https://github.com/rust-fuzz/cargo-fuzz) for fuzzing;
    - the `thumbv7em-none-eabihf` target (`rustup target add thumbv7em-none-eabihf`) for the
-     `no_std` build.
+     `no_std` build;
+   - [Node](https://nodejs.org/) 20 or newer,
+     [wasm-pack](https://github.com/wasm-bindgen/wasm-pack) and the target
+     `wasm32-unknown-unknown` for the JavaScript bindings.
 4. Install the git hooks with [prek](https://prek.j178.dev/) (`prek install`), or with
    `pre-commit install`. Fast checks run on commit; clippy and tests run on push.
 
@@ -36,6 +39,7 @@ needs before it can be merged.
 | `task test:prop` | Property tests with 10000 cases (`PROPTEST_CASES`) |
 | `task build:no-std` | Build the library for `thumbv7em-none-eabihf`: without `alloc`, with `serde` only, and with every feature |
 | `task fuzz:smoke` | Run every fuzz target briefly (needs nightly) |
+| `task wasm:test` | Build the npm package and compare its results with the native crate |
 | `task clean` | Remove build output (fuzz corpora and crash artifacts are kept) |
 
 ## Code style
@@ -49,6 +53,19 @@ needs before it can be merged.
 - Unsafe code is forbidden unless a crate explicitly documents why it needs it.
 - README and doc links use absolute URLs (crates.io renders READMEs outside GitHub).
   Mermaid diagrams are welcome.
+
+## JavaScript bindings
+
+`wasm/` is a separate workspace with the bindings behind the npm package. `wasm/src/data` has the
+JSON forms of all values, and the other modules bind one class each.
+
+The package must offer everything the crate does: `wasm/tests/coverage.test.js` fails when the
+crate gets a public item or method without a counterpart. For a new one, add its declaration in
+`wasm/index.d.ts` and a case in `wasm/examples/golden`.
+
+JavaScript can pass anything. Check in the bindings whatever would make the crate panic or run
+out of stack, since a panic leaves the module unusable, and add the wrong argument to
+`wasm/tests/api.test.js`.
 
 ## Branches
 
@@ -87,7 +104,13 @@ Releases are handled by [release-plz](https://release-plz.dev/). Every merge to
 `main` updates a release PR. Merging that PR tags the release and creates the
 GitHub Releases. The `vX.Y.Z` tag then triggers `publish-crates-io.yml`, which
 publishes the crate to crates.io via trusted publishing from the protected `crates-io`
-environment.
+environment. The same tag triggers `publish-npm.yml`, which publishes the JavaScript bindings
+with the same version to GitHub Packages. A change under `wasm/` alone does not start a release;
+it ships with the next one.
+
+After you merge a release PR, wait for the tag before you merge a PR that changes
+`.github/workflows`. Otherwise GitHub can refuse the tag, since the release app may not touch
+workflows, and nothing gets published.
 
 ## License
 

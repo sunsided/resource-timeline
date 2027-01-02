@@ -1,0 +1,8 @@
+/target
+/pkg
+/node_modules
+*.tgz
+# The published binary is built from these exact versions.
+!Cargo.lock
+# Copied from the repository's root for the package.
+/LICENSE-*
